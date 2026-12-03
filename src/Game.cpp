@@ -91,6 +91,10 @@ void Game::update(float dt)
 {
 	dragSprite(dragged);
 	acceptRejectFollow(passport);
+	if (lives <= 0) 
+	{
+		std::cout << "you lose";
+	}
 }
 
 // Runs after update, use it to tell the window what to draw this frame
@@ -134,12 +138,12 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 			dragged = passport;
 			drag_offset = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window)) - passport->getGlobalBounds().position;
 		}
-		if (acceptButton.getGlobalBounds().contains(click))
+		if (acceptButton.getGlobalBounds().contains(click) && accept_reject_menu_open)
 		{
 			accepted = true;
 			show_accept_reject = true;
 		}
-		if (rejectButton.getGlobalBounds().contains(click))
+		if (rejectButton.getGlobalBounds().contains(click) && accept_reject_menu_open)
 		{
 			accepted = false;
 			show_accept_reject = true;
@@ -159,6 +163,12 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 	//Works the same as MouseButtonPressed
 	if (event->button == sf::Mouse::Button::Left)
 	{
+		if (show_accept_reject && passport->getPosition().x < 100 && passport->getPosition().y < 100)
+		{
+			if (!passportCheck()) lives--;
+			newAnimal();
+		}
+		std::cout << "\n" << passport->getPosition().x << ", " << passport->getPosition().y;
 		dragged = nullptr;
 	}
 }
@@ -192,6 +202,7 @@ void Game::newAnimal()
 	int animal_index = rand() % 3;
 
 	show_accept_reject = false;
+	accepted = false;
 
 	if (animal_index == passport_index)
 	{

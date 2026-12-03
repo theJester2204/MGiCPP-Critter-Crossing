@@ -22,6 +22,7 @@ class Game
   void acceptRejectFollow(sf::Sprite* sprite);
   bool passportCheck();
 
+  int lives = 3;
 
   bool accept_reject_menu_open = false;
   bool show_accept_reject = false;
