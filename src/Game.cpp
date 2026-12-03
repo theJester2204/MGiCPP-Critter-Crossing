@@ -23,6 +23,13 @@ bool Game::init()
 	character = new sf::Sprite(animals[0]);
 	passport = new sf::Sprite(passports[0]);
 
+	// load font
+	sf::Font Font;
+	if (!Font.openFromFile("../Data/Fonts/OpenSans-Bold.ttf"))
+	{
+		std::cout << "font did not load \n";
+	}
+	
 	//background
 	if (!background_texture.loadFromFile("../Data/Images/WhackaMole Worksheet/background.png"))
 	{
@@ -81,7 +88,68 @@ bool Game::init()
 	}
 	rejectOverlay.setTexture(rejectOverlayTexture, true);
 
+	//main menu set up
+	MainMenu.setText(MainMenu.MainText, "Critter Crossing", sf::Color::Black, 100);
+	MainMenu.MainText.setPosition({window.getSize().x / 2 - MainMenu.MainText.getGlobalBounds().size.x / 2, 100});
+
+	MainMenu.setText(MainMenu.Options[0], "Play", sf::Color::Black, 50);
+	MainMenu.Options[0].setPosition({ window.getSize().x / 4 - MainMenu.Options[0].getGlobalBounds().size.x / 2, 400 });
+
+	MainMenu.setText(MainMenu.Options[1], "Quit", sf::Color::Black, 50);
+	MainMenu.Options[1].setPosition({ 3 * window.getSize().x / 4 - MainMenu.Options[1].getGlobalBounds().size.x / 2, 400 });
+
+	MainMenu.BackgroundColor = sf::Color(0, 104, 104);
+	MainMenu.isActive = false;
+
+	// lose menu set up
+	LoseMenu.setText(LoseMenu.MainText, "You lose", sf::Color::Black, 100);
+	LoseMenu.MainText.setPosition({ window.getSize().x / 2 - LoseMenu.MainText.getGlobalBounds().size.x / 2, 100 });
+
+	LoseMenu.setText(LoseMenu.Options[0], "Play Again", sf::Color::Black, 50);
+	LoseMenu.Options[0].setPosition({ window.getSize().x / 4 - LoseMenu.Options[0].getGlobalBounds().size.x / 2, 400 });
+
+	LoseMenu.setText(LoseMenu.Options[1], "Main Menu", sf::Color::Black, 50);
+	LoseMenu.Options[1].setPosition({ 3 * window.getSize().x / 4 - LoseMenu.Options[1].getGlobalBounds().size.x / 2, 400 });
+
+	LoseMenu.setText(LoseMenu.Options[2], "Score: " + std::to_string(score), sf::Color::Black, 50);
+	LoseMenu.Options[2].setPosition({ 2 * window.getSize().x / 4 - LoseMenu.Options[2].getGlobalBounds().size.x / 2, 300 });
+
+	LoseMenu.BackgroundColor = sf::Color(255, 51, 51);
+	LoseMenu.isActive = false;
+
+	// win menu set up
+	WinMenu.setText(WinMenu.MainText, "You win", sf::Color::Black, 100);
+	WinMenu.MainText.setPosition({ window.getSize().x / 2 - WinMenu.MainText.getGlobalBounds().size.x / 2, 100 });
+
+	WinMenu.setText(WinMenu.Options[0], "Play Again", sf::Color::Black, 50);
+	WinMenu.Options[0].setPosition({ window.getSize().x / 4 - WinMenu.Options[0].getGlobalBounds().size.x / 2, 400 });
+
+	WinMenu.setText(WinMenu.Options[1], "Main Menu", sf::Color::Black, 50);
+	WinMenu.Options[1].setPosition({ 3 * window.getSize().x / 4 - WinMenu.Options[1].getGlobalBounds().size.x / 2, 400 });
+
+	WinMenu.setText(WinMenu.Options[2], "Score: " + std::to_string(score), sf::Color::Black, 50);
+	WinMenu.Options[2].setPosition({ 2 * window.getSize().x / 4 - WinMenu.Options[2].getGlobalBounds().size.x / 2, 300 });
+
+	WinMenu.BackgroundColor = sf::Color(49, 189, 114);
+	WinMenu.isActive = false;
+
+
+	//score display
+	ScoreText = (sf::Text(Font, "Score: " + std::to_string(score), 35));
+	ScoreText.setFillColor(sf::Color::White);
+	ScoreText.setPosition({ float (3 * window.getSize().x / 4), 0.f });
+
+
+	// lives display
+	LivesText = (sf::Text(Font, "Lives: " + std::to_string(lives), 35));
+	LivesText.setFillColor(sf::Color::White);
+	LivesText.setPosition({ float (3 * window.getSize().x / 4), 50.f });
+
+	// set starting state
+	stateManager(0);
+	BackgroundColor = MainMenu.BackgroundColor;
 	newAnimal();
+
 	return true;
 }
 
@@ -128,32 +196,62 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 
 	// Don't need to extract position to a variable like this, this is just to show you it's a Vector2i
 	sf::Vector2i position = event->position;
+	sf::Vector2f click = static_cast<sf::Vector2f>(event->position);
 
 	// You can tell which button was pressed by comparing it to SFML's definitions of mouse buttons
-	if (event->button == sf::Mouse::Button::Left)
+	if (MainMenu.isActive)
 	{
-		sf::Vector2f click = static_cast<sf::Vector2f>(event->position);
-		if (passport->getGlobalBounds().contains(click))
+		if (event->button == sf::Mouse::Button::Left)
 		{
-			dragged = passport;
-			drag_offset = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window)) - passport->getGlobalBounds().position;
+			if (MainMenu.Options[0].getGlobalBounds().contains(click)) { stateManager(2); }
+			if (MainMenu.Options[1].getGlobalBounds().contains(click)) { window.close(); }
 		}
-		if (acceptButton.getGlobalBounds().contains(click) && accept_reject_menu_open)
-		{
-			accepted = true;
-			show_accept_reject = true;
-		}
-		if (rejectButton.getGlobalBounds().contains(click) && accept_reject_menu_open)
-		{
-			accepted = false;
-			show_accept_reject = true;
-		}
-		accept_reject_menu_open = false;
 	}
-	if (event->button == sf::Mouse::Button::Right)
+	if (WinMenu.isActive)
 	{
-		sf::Vector2f click = static_cast<sf::Vector2f>(event->position);
-		acceptRejectMenu();
+		if (event->button == sf::Mouse::Button::Left)
+		{
+			if (WinMenu.Options[0].getGlobalBounds().contains(click)) { stateManager(2); }
+
+			if (WinMenu.Options[1].getGlobalBounds().contains(click)) { stateManager(1); }
+		}
+	}
+	if (LoseMenu.isActive)
+	{
+		if (event->button == sf::Mouse::Button::Left)
+		{
+			if (LoseMenu.Options[0].getGlobalBounds().contains(click)) { stateManager(2); }
+
+			if (LoseMenu.Options[1].getGlobalBounds().contains(click)) { stateManager(1); }
+		}
+	}
+	if (in_game)
+	{
+		if (event->button == sf::Mouse::Button::Left)
+		{
+			sf::Vector2f click = static_cast<sf::Vector2f>(event->position);
+			if (passport->getGlobalBounds().contains(click))
+			{
+				dragged = passport;
+				drag_offset = static_cast<sf::Vector2f>(sf::Mouse::getPosition(window)) - passport->getGlobalBounds().position;
+			}
+			if (acceptButton.getGlobalBounds().contains(click) && accept_reject_menu_open)
+			{
+				accepted = true;
+				show_accept_reject = true;
+			}
+			if (rejectButton.getGlobalBounds().contains(click) && accept_reject_menu_open)
+			{
+				accepted = false;
+				show_accept_reject = true;
+			}
+			accept_reject_menu_open = false;
+		}
+		if (event->button == sf::Mouse::Button::Right)
+		{
+			sf::Vector2f click = static_cast<sf::Vector2f>(event->position);
+			acceptRejectMenu();
+		}
 	}
 }
 
@@ -258,4 +356,55 @@ bool Game::passportCheck()
 		return true;
 	}
 	return false;
+}
+
+void Game::stateManager(int input)
+{
+	switch (input)
+	{
+	case 1:
+		// main menu
+		MainMenu.isActive = true;
+		in_game = false;
+		WinMenu.isActive = false;
+		LoseMenu.isActive = false;
+		BackgroundColor = MainMenu.BackgroundColor;
+		break;
+	case 2:
+		// game
+		MainMenu.isActive = false;
+		in_game = true;
+		WinMenu.isActive = false;
+		LoseMenu.isActive = false;
+
+		resetGame();
+		BackgroundColor = sf::Color(255, 200, 50);
+		break;
+	case 3:
+		// win
+		MainMenu.isActive = false;
+		in_game = false;
+		WinMenu.isActive = true;
+		LoseMenu.isActive = false;
+
+		BackgroundColor = WinMenu.BackgroundColor;
+		WinMenu.setText(WinMenu.Options[2], "Score: " + std::to_string(score), sf::Color::Black, 50, WinMenu.Options[2].getPosition().x, WinMenu.Options[2].getPosition().y);
+		break;
+	case 4:
+		//loss
+		MainMenu.isActive = false;
+		in_game = false;
+		WinMenu.isActive = false;
+		LoseMenu.isActive = true;
+
+		BackgroundColor = LoseMenu.BackgroundColor;
+		LoseMenu.setText(LoseMenu.Options[2], "Score: " + std::to_string(score), sf::Color::Black, 50, LoseMenu.Options[2].getPosition().x, LoseMenu.Options[2].getPosition().y);
+		break;
+	}
+}
+
+void Game::resetGame()
+{
+	lives = 0;
+	score = 0;
 }

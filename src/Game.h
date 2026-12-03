@@ -3,6 +3,7 @@
 #define SFML_GAME_H
 
 #include <SFML/Graphics.hpp>
+#include "Menu.h"
 
 class Game
 {
@@ -22,7 +23,13 @@ class Game
   void acceptRejectFollow(sf::Sprite* sprite);
   bool passportCheck();
 
+  void stateManager(int input);
+  void resetGame();
+
+  bool in_game;
+
   int lives = 3;
+  int score = 0;
 
   bool accept_reject_menu_open = false;
   bool show_accept_reject = false;
@@ -32,6 +39,8 @@ class Game
 
   sf::Sprite* dragged = nullptr;
   sf::Vector2f drag_offset;
+
+ 
 
   //controlls
   bool spaceKey = false;
@@ -61,6 +70,17 @@ class Game
   sf::Texture background_texture;
   sf::Sprite background = sf::Sprite(background_texture);
 
+  sf::Color BackgroundColor = sf::Color::Black;
+
+  //menus
+  Menu MainMenu;
+  Menu LoseMenu;
+  Menu WinMenu;
+  
+  //text
+  sf::Font Font;
+  sf::Text ScoreText = sf::Text(Font, "NULL", 35);
+  sf::Text LivesText = sf::Text(Font, "NULL", 35);
 };
 
 #endif // SFML_GAME_H
