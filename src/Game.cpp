@@ -7,6 +7,8 @@ Game::Game(sf::RenderWindow& game_window)
   : window(game_window)
 {
   srand(time(NULL)); //seeds random number generator with the current time
+
+
 }
 
 Game::~Game()
@@ -168,25 +170,29 @@ void Game::update(float dt)
 // Runs after update, use it to tell the window what to draw this frame
 void Game::render()
 {
-	window.draw(background);
-	window.draw(*character);
-	window.draw(*passport);
-	if (show_accept_reject)
+	if (in_game)
 	{
-		if (accepted)
+		window.draw(background);
+		window.draw(*character);
+		window.draw(*passport);
+		if (show_accept_reject)
 		{
-			window.draw(acceptOverlay);
+			if (accepted)
+			{
+				window.draw(acceptOverlay);
+			}
+			else 
+			{
+				window.draw(rejectOverlay);
+			}
 		}
-		else 
+		if (accept_reject_menu_open)
 		{
-			window.draw(rejectOverlay);
+			window.draw(acceptButton);
+			window.draw(rejectButton);
 		}
 	}
-	if (accept_reject_menu_open)
-	{
-		window.draw(acceptButton);
-		window.draw(rejectButton);
-	}
+	
 }
 
 //Called by event polling when a MouseButtonPressed event is found

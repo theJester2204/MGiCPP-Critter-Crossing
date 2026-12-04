@@ -1,41 +1,44 @@
 #pragma once
 #include "Menu.h"
+#include <iostream>
 
 Menu::Menu()
 {
-  init();
+    init();
 }
 
-Menu::~Menu() 
+Menu::~Menu()
 {
 
 }
 
-bool Menu::init() 
+bool Menu::init()
 {
-  if (!setFont("OpenSans-Bold.ttf"))
-  {
-      return false;
-  }
-  return true;
+    if (!setFont("OpenSans-Bold.ttf"))
+    {
+        return false;
+    }
+    return true;
 }
 
 bool Menu::setFont(sf::String input_font)
 {
-  if (!Font.loadFromFile("../Data/Fonts/" + input_font))
-  {
-    std::cout << "font did not load \n";
-    return false;
-  }
-  return true;
+    //currently broke due to sfml 3.0 changes, temp fix
+    //if (!Font.openFromFile("../Data/Fonts/" + input_font))
+    if (!Font.openFromFile("../Data/Fonts/OpenSans-Bold.ttf"))
+    {
+        std::cout << "font did not load \n";
+        return false;
+    }
+    return true;
 }
 
 
 void Menu::setText(sf::Text& text, sf::String input_text, sf::Color color, int size, float xpos, float ypos)
 {
-  text.setString(input_text);
-  text.setFont(Font);
-  text.setCharacterSize(size);
-  text.setFillColor(color);
-  text.setPosition({ xpos, ypos });
+    text.setString(input_text);
+    text.setFont(Font);
+    text.setCharacterSize(size);
+    text.setFillColor(color);
+    text.setPosition({ xpos, ypos });
 }

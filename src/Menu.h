@@ -13,14 +13,14 @@ class Menu
 
   bool setFont(sf::String input_font);
 
-  void setText(sf::Text& text, sf::String input_text, sf::Color color = sf::Color::White, int size = 150, int xpos = 0, int ypos = 0);
+  void setText(sf::Text& text, sf::String input_text, sf::Color color = sf::Color::White, int size = 150, float xpos = 0.f, float ypos = 0.f);
 
   bool isActive = false;
 
   bool optionsSelected[6] = { true, false, false, false, false, false };
 
-  sf::Text MainText;
-  sf::Text Options[6];
+  sf::Text MainText = sf::Text(Font, "NULL", 35);
+  sf::Text Options[6] = { sf::Text(Font, "NULL", 35) , sf::Text(Font, "NULL", 35) , sf::Text(Font, "NULL", 35) , sf::Text(Font, "NULL", 35) , sf::Text(Font, "NULL", 35) , sf::Text(Font, "NULL", 35) };
 
   sf::Color BackgroundColor = sf::Color::Black;
 

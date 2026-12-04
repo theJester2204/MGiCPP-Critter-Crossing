@@ -26,7 +26,7 @@ class Game
   void stateManager(int input);
   void resetGame();
 
-  bool in_game;
+  bool in_game = false;
 
   int lives = 3;
   int score = 0;
