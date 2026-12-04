@@ -192,6 +192,17 @@ void Game::render()
 			window.draw(rejectButton);
 		}
 	}
+	if (MainMenu.isActive)
+	{
+		if (MainMenu.isActive)
+		{
+			window.draw(MainMenu.MainText);
+			for (int i = 0; i < 2; i++)
+			{
+				window.draw(MainMenu.Options[i]);
+			}
+		}
+	}
 	
 }
 
