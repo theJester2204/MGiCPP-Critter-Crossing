@@ -26,7 +26,7 @@ bool Game::init()
 	passport = new sf::Sprite(passports[0]);
 
 	// load font
-	sf::Font Font;
+	//sf::Font Font;
 	if (!Font.openFromFile("../Data/Fonts/OpenSans-Bold.ttf"))
 	{
 		std::cout << "font did not load \n";
@@ -138,17 +138,17 @@ bool Game::init()
 
 	//score display
 	ScoreText = (sf::Text(Font, "Score: " + std::to_string(score), 35));
-	ScoreText.setFillColor(sf::Color::White);
+	ScoreText.setFillColor(sf::Color::Black);
 	ScoreText.setPosition({ float (3 * window.getSize().x / 4), 0.f });
 
 
 	// lives display
 	LivesText = (sf::Text(Font, "Lives: " + std::to_string(lives), 35));
-	LivesText.setFillColor(sf::Color::White);
+	LivesText.setFillColor(sf::Color::Black);
 	LivesText.setPosition({ float (3 * window.getSize().x / 4), 50.f });
 
 	// set starting state
-	stateManager(0);
+	stateManager(1);
 	BackgroundColor = MainMenu.BackgroundColor;
 	newAnimal();
 
@@ -161,9 +161,13 @@ void Game::update(float dt)
 {
 	dragSprite(dragged);
 	acceptRejectFollow(passport);
-	if (lives <= 0) 
+	if (lives <= 0 && in_game) 
 	{
-		std::cout << "you lose";
+		stateManager(4);
+	}
+	if (score >= 10 && in_game)
+	{
+		stateManager(3);
 	}
 }
 
@@ -191,16 +195,41 @@ void Game::render()
 			window.draw(acceptButton);
 			window.draw(rejectButton);
 		}
+		LivesText.setString("Lives: " + std::to_string(lives));
+		window.draw(LivesText);
+
+		ScoreText.setString("Score: " + std::to_string(score));
+		window.draw(ScoreText);
+
 	}
 	if (MainMenu.isActive)
 	{
-		if (MainMenu.isActive)
+		window.draw(background);
+
+		window.draw(MainMenu.MainText);
+		for (int i = 0; i < 2; i++)
 		{
-			window.draw(MainMenu.MainText);
-			for (int i = 0; i < 2; i++)
-			{
-				window.draw(MainMenu.Options[i]);
-			}
+			window.draw(MainMenu.Options[i]);
+		}
+	}
+	if (WinMenu.isActive)
+	{
+		window.draw(background);
+
+		window.draw(WinMenu.MainText);
+		for (int i = 0; i < 2; i++)
+		{
+			window.draw(WinMenu.Options[i]);
+		}
+	}
+	if (LoseMenu.isActive)
+	{
+		window.draw(background);
+
+		window.draw(LoseMenu.MainText);
+		for (int i = 0; i < 2; i++)
+		{
+			window.draw(LoseMenu.Options[i]);
 		}
 	}
 	
@@ -281,9 +310,11 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
 		if (show_accept_reject && passport->getPosition().x < 100 && passport->getPosition().y < 100)
 		{
 			if (!passportCheck()) lives--;
+			else score++;
 			newAnimal();
 		}
-		std::cout << "\n" << passport->getPosition().x << ", " << passport->getPosition().y;
+		//check passport location when mouse button is released
+		//std::cout << "\n" << passport->getPosition().x << ", " << passport->getPosition().y;
 		dragged = nullptr;
 	}
 }
@@ -422,6 +453,6 @@ void Game::stateManager(int input)
 
 void Game::resetGame()
 {
-	lives = 0;
+	lives = 3;
 	score = 0;
 }
