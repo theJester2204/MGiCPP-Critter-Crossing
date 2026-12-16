@@ -147,6 +147,20 @@ bool Game::init()
 	LivesText.setFillColor(sf::Color::Black);
 	LivesText.setPosition({ float (3 * window.getSize().x / 4), 50.f });
 
+	// current date
+	currentDate = (sf::Text(Font, "Date: \n" + std::to_string(date[0]) + "." + std::to_string(date[1]) + "." + std::to_string(date[2]), 35));
+	currentDate.setFillColor(sf::Color::Black);
+	currentDate.setPosition({ float(3 * window.getSize().x / 4), 200.f });
+
+	date[0] = days[rand() % 10];
+	date[1] = months[rand() % 10];
+	date[2] = years[rand() % 10];
+
+	// passport expiration date
+	passportExpireDate = (sf::Text(Font, "expires: \n" + std::to_string(passportdate[0]) + "." + std::to_string(passportdate[1]) + "." + std::to_string(passportdate[2]), 35));
+	passportExpireDate.setFillColor(sf::Color::Black);
+	passportExpireDate.setPosition({ float(3 * window.getSize().x / 4), 300.f });
+
 	// set starting state
 	stateManager(1);
 	BackgroundColor = MainMenu.BackgroundColor;
@@ -161,6 +175,7 @@ void Game::update(float dt)
 {
 	dragSprite(dragged);
 	acceptRejectFollow(passport);
+	expireDateFollow(passport);
 	if (lives <= 0 && in_game) 
 	{
 		stateManager(4);
@@ -179,6 +194,9 @@ void Game::render()
 		window.draw(background);
 		window.draw(*character);
 		window.draw(*passport);
+
+		window.draw(passportExpireDate);
+
 		if (show_accept_reject)
 		{
 			if (accepted)
@@ -200,6 +218,9 @@ void Game::render()
 
 		ScoreText.setString("Score: " + std::to_string(score));
 		window.draw(ScoreText);
+
+		window.draw(currentDate);
+
 
 	}
 	if (MainMenu.isActive)
@@ -347,14 +368,42 @@ void Game::newAnimal()
 	int passport_index = rand() % 3;
 	int animal_index = rand() % 3;
 
+	if (animal_index != passport_index && rand() % 2 == 0) animal_index = passport_index;
+
+	passportdate[0] = date[0] + ((rand() % 10) - 5);
+	passportdate[1] = rand() % 12;
+	passportdate[2] = date[2] + ((rand() % 10) - 5);
+	if (passportdate[0] < 1) passportdate[0] == 1;
+	if (passportdate[1] < 1) passportdate[1] == 1;
+	if (passportdate[2] < 1) passportdate[2] == 1;
+
+	std::cout << passportdate[0];
+
+	passportExpireDate = (sf::Text(Font, "expires: \n" + std::to_string(passportdate[0]) + "." + std::to_string(passportdate[1]) + "." + std::to_string(passportdate[2]), 35));
+	passportExpireDate.setFillColor(sf::Color::Black);
+	passportExpireDate.setPosition({ float(3 * window.getSize().x / 4), 300.f });
+
 	show_accept_reject = false;
 	accepted = false;
+	should_accept = true;
 
-	if (animal_index == passport_index)
+	//if wrong picture
+	if (animal_index != passport_index)
 	{
-		should_accept = true;
+		should_accept = false;
 	}
-	else
+	//if passport expiration year has passed
+	else if (passportdate[2] < date[2])
+	{
+		should_accept = false;
+	}
+	//if it is the passport expiration year and the month has passed
+	else if (passportdate[2] == date[2] && passportdate[1] < date[1])
+	{
+		should_accept = false;
+	}
+	//if it is the passport expiration year and month but the day has passed
+	else if (passportdate[2] == date[2] && passportdate[1] == date[1] && passportdate[0] < date[0])
 	{
 		should_accept = false;
 	}
@@ -395,6 +444,11 @@ void Game::acceptRejectFollow(sf::Sprite* sprite)
 {
 	acceptOverlay.setPosition({ sprite->getPosition().x + 30 , sprite->getPosition().y + 30 });
 	rejectOverlay.setPosition({ sprite->getPosition().x + 20 , sprite->getPosition().y + 40 });
+}
+
+void Game::expireDateFollow(sf::Sprite* sprite)
+{
+	passportExpireDate.setPosition({ sprite->getPosition().x + 110 , sprite->getPosition().y + 220 });
 }
 
 bool Game::passportCheck() 
@@ -455,4 +509,10 @@ void Game::resetGame()
 {
 	lives = 3;
 	score = 0;
+	date[0] = days[rand() % 10];
+	date[1] = months[rand() % 10];
+	date[2] = years[rand() % 10];
+	currentDate = (sf::Text(Font, "Date: \n" + std::to_string(date[0]) + "." + std::to_string(date[1]) + "." + std::to_string(date[2]), 35));
+	currentDate.setFillColor(sf::Color::Black);
+	currentDate.setPosition({ float(3 * window.getSize().x / 4), 200.f });
 }

@@ -21,6 +21,7 @@ class Game
   void dragSprite(sf::Sprite* sprite);
   void acceptRejectMenu();
   void acceptRejectFollow(sf::Sprite* sprite);
+  void expireDateFollow(sf::Sprite* sprite);
   bool passportCheck();
 
   void stateManager(int input);
@@ -39,8 +40,14 @@ class Game
 
   sf::Sprite* dragged = nullptr;
   sf::Vector2f drag_offset;
-
  
+  int days[10] = { 12, 11, 10 , 16, 13, 19, 9, 22, 6, 25};
+  int months[10] = { 12, 11, 10 , 6, 4, 7, 9, 2, 1, 5 };
+  int years[10] = { 2012, 2011, 2010 , 2060, 2422, 1975, 2009, 2024, 1902, 1567 };
+
+  int date[3] = { 0, 0, 0 };
+
+  int passportdate[3] = { 0, 0, 0 };
 
   //controlls
   bool spaceKey = false;
@@ -81,6 +88,9 @@ class Game
   sf::Font Font;
   sf::Text ScoreText = sf::Text(Font, "NULL", 35);
   sf::Text LivesText = sf::Text(Font, "NULL", 35);
+
+  sf::Text currentDate = sf::Text(Font, "NULL", 35);
+  sf::Text passportExpireDate = sf::Text(Font, "NULL", 35);
 };
 
 #endif // SFML_GAME_H
