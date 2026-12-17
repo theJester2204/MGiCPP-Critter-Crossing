@@ -213,6 +213,7 @@ void Game::render()
 			window.draw(acceptButton);
 			window.draw(rejectButton);
 		}
+
 		LivesText.setString("Lives: " + std::to_string(lives));
 		window.draw(LivesText);
 
@@ -368,7 +369,7 @@ void Game::newAnimal()
 	int passport_index = rand() % 3;
 	int animal_index = rand() % 3;
 
-	if (animal_index != passport_index && rand() % 2 == 0) animal_index = passport_index;
+	if (animal_index != passport_index && rand() % 3 == 0) animal_index = passport_index;
 
 	passportdate[0] = date[0] + ((rand() % 10) - 5);
 	passportdate[1] = rand() % 12;
