@@ -49,6 +49,8 @@ class Game
 
   int passportdate[3] = { 0, 0, 0 };
 
+  bool forged;
+
   //controlls
   bool spaceKey = false;
 
@@ -58,6 +60,7 @@ class Game
 
   sf::Texture* animals = new sf::Texture[3];
   sf::Texture* passports = new sf::Texture[3];
+  sf::Texture* forgedPassports = new sf::Texture[3];
 
   sf::Texture acceptOverlayTexture;
   sf::Sprite acceptOverlay = sf::Sprite(acceptOverlayTexture);

@@ -47,6 +47,10 @@ bool Game::init()
 	{
 		std::cout << "texture did not load \n";
 	}
+	if (!forgedPassports[0].loadFromFile("../Data/Images/Critter Crossing/forged passport - penguin.png"))
+	{
+		std::cout << "texture did not load \n";
+	}
 	//moose
 	if (!animals[1].loadFromFile("../Data/Images/Critter Crossing/moose.png"))
 	{
@@ -56,12 +60,20 @@ bool Game::init()
 	{
 		std::cout << "texture did not load \n";
 	}
+	if (!forgedPassports[1].loadFromFile("../Data/Images/Critter Crossing/forged passport - moose.png"))
+	{
+		std::cout << "texture did not load \n";
+	}
 	//elephant
 	if (!animals[2].loadFromFile("../Data/Images/Critter Crossing/elephant.png"))
 	{
 		std::cout << "sprite did not load \n";
 	}
 	if (!passports[2].loadFromFile("../Data/Images/Critter Crossing/elephant passport.png"))
+	{
+		std::cout << "texture did not load \n";
+	}
+	if (!forgedPassports[2].loadFromFile("../Data/Images/Critter Crossing/forged passport - elephant.png"))
 	{
 		std::cout << "texture did not load \n";
 	}
@@ -370,7 +382,11 @@ void Game::newAnimal()
 	int animal_index = rand() % 3;
 
 	if (animal_index != passport_index && rand() % 3 == 0) animal_index = passport_index;
-
+	if (rand() % 4 == 0)
+	{
+		forged = true;
+		animal_index = passport_index;
+	}
 	passportdate[0] = date[0] + ((rand() % 10) - 5);
 	passportdate[1] = rand() % 12;
 	passportdate[2] = date[2] + ((rand() % 10) - 5);
@@ -408,14 +424,27 @@ void Game::newAnimal()
 	{
 		should_accept = false;
 	}
+	else if (forged)
+	{
+		should_accept = false;
+	}
 
+	if (forged)
+	{
+		passport->setTexture(forgedPassports[passport_index], true);
+		passport->setScale({ 0.6, 0.6 });
+		passport->setPosition(sf::Vector2f(window.getSize().x / 2, window.getSize().y / 3));
+	}
+	else
+	{
+		passport->setTexture(passports[passport_index], true);
+		passport->setScale({ 0.6, 0.6 });
+		passport->setPosition(sf::Vector2f(window.getSize().x / 2, window.getSize().y / 3));
+	}
 	character->setTexture(animals[animal_index], true);
 	character->setScale({1.8, 1.8});
 	character->setPosition(sf::Vector2f(window.getSize().x / 12, window.getSize().y / 12));
 
-	passport->setTexture(passports[passport_index], true);
-	passport->setScale({ 0.6, 0.6 });
-	passport->setPosition(sf::Vector2f(window.getSize().x / 2, window.getSize().y / 3));
 }
 
 
@@ -481,6 +510,7 @@ void Game::stateManager(int input)
 		LoseMenu.isActive = false;
 
 		resetGame();
+		newAnimal();
 		BackgroundColor = sf::Color(255, 200, 50);
 		break;
 	case 3:
