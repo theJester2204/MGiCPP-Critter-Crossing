@@ -380,6 +380,7 @@ void Game::newAnimal()
 {
 	int passport_index = rand() % 3;
 	int animal_index = rand() % 3;
+	forged = false;
 
 	if (animal_index != passport_index && rand() % 3 == 0) animal_index = passport_index;
 	if (rand() % 4 == 0)
@@ -393,8 +394,7 @@ void Game::newAnimal()
 	if (passportdate[0] < 1) passportdate[0] == 1;
 	if (passportdate[1] < 1) passportdate[1] == 1;
 	if (passportdate[2] < 1) passportdate[2] == 1;
-
-	std::cout << passportdate[0];
+	if (passportdate[2] < date[2] && forged) passportdate[2] = date[2] + (rand() % 5) + 1;
 
 	passportExpireDate = (sf::Text(Font, "expires: \n" + std::to_string(passportdate[0]) + "." + std::to_string(passportdate[1]) + "." + std::to_string(passportdate[2]), 35));
 	passportExpireDate.setFillColor(sf::Color::Black);
